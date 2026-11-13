@@ -29,6 +29,10 @@ ISDKAN-DBP/
 └── requirements.txt
 ```
 
+## Datasets
+
+The `datasets/` directory contains both DBP-Bench dataset tiers: `dbp_bench_matched/` and `dbp_bench_natural/`. Each tier includes train/test positive and negative CSV files, along with `per_source_files/` containing the source datasets used for evaluation.
+
 ## Configuration
 
 Review `config.py` before training and update any settings that differ from your environment:
