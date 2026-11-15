@@ -9,31 +9,21 @@ import torch
 from sklearn.model_selection import StratifiedKFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import (
-    accuracy_score,
-    matthews_corrcoef,
-    roc_auc_score,
-    f1_score,
-    confusion_matrix,
-    roc_curve,
-    precision_recall_curve,
-    auc as calc_auc,
-    average_precision_score,
+    accuracy_score, matthews_corrcoef, roc_auc_score, f1_score, confusion_matrix, roc_curve,
+    precision_recall_curve, auc as calc_auc, average_precision_score,
 )
-
 from config import (
     SEED, MODEL_SAVE_DIR, CACHE_DIR, FIGURE_DIR, METRICS_LOG_PATH, RUN_SUMMARY_PATH,
     POSITIVE_CSV, NEGATIVE_CSV, TEST_POSITIVE_CSV, TEST_NEGATIVE_CSV,
     WAVELET_TYPE, HIDDEN_DIMS, BEST_T, BEST_LAMBDA, K_GENERATIONS, TEACHER_EPOCHS, 
     SELF_DISTILL_EPOCHS, LEARNING_RATE, BATCH_SIZE, MODALITY_NAMES, N_FOLDS
 )
-
 from utils_proj import (
     set_seed, get_combined_cache_id, extract_prott5, extract_protrek, extract_esm2_embeddings,
     load_or_extract, print_metrics, build_teacher_model, train_supervised,
     predict_probs, train_distill, save_torch_model,
     append_metrics_log, compute_binary_metrics, append_json_summary
 )
-
 import shutil
 from datetime import datetime
 
@@ -43,62 +33,47 @@ shutil.copy2(config_src, os.path.join(MODEL_SAVE_DIR, f"config_{datetime.now().s
 set_seed(SEED)
 
 df = pd.concat(
-    [pd.read_csv(POSITIVE_CSV).assign(label=1),
-        pd.read_csv(NEGATIVE_CSV).assign(label=0)],
-    ignore_index=True
-)
+    [pd.read_csv(POSITIVE_CSV).assign(label=1), pd.read_csv(NEGATIVE_CSV).assign(label=0)], ignore_index=True)
+
 df_test = pd.concat(
-    [pd.read_csv(TEST_POSITIVE_CSV).assign(label=1),
-        pd.read_csv(TEST_NEGATIVE_CSV).assign(label=0)],
-    ignore_index=True
-)
+    [pd.read_csv(TEST_POSITIVE_CSV).assign(label=1), pd.read_csv(TEST_NEGATIVE_CSV).assign(label=0)], ignore_index=True)
 
 train_id = get_combined_cache_id(POSITIVE_CSV, NEGATIVE_CSV, "train")
 test_id = get_combined_cache_id(TEST_POSITIVE_CSV, TEST_NEGATIVE_CSV, "test")
 
+
 # Extract / load cached embeddings 
-pt5_feats, pt5_mask = load_or_extract(
-    "ProtT5",
-    df,
+pt5_feats, pt5_mask = load_or_extract("ProtT5", df,
     os.path.join(CACHE_DIR, f"prott5_{train_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"prott5_{train_id}_mask.npy"),
     extract_prott5,
 )
 
-X_pt_seq, mask_p = load_or_extract(
-    "ProTrek",
-    df,
+X_pt_seq, mask_p = load_or_extract("ProTrek", df,
     os.path.join(CACHE_DIR, f"protrek_{train_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"protrek_{train_id}_mask.npy"),
     extract_protrek,
 )
 
-pt5_feats_te, pt5_mask_te = load_or_extract(
-    "ProtT5",
-    df_test,
+pt5_feats_te, pt5_mask_te = load_or_extract("ProtT5", df_test,
     os.path.join(CACHE_DIR, f"prott5_{test_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"prott5_{test_id}_mask.npy"),
     extract_prott5,
 )
-X_pt_seq_te, mask_p_te = load_or_extract(
-    "ProTrek",
-    df_test,
+
+X_pt_seq_te, mask_p_te = load_or_extract("ProTrek", df_test,
     os.path.join(CACHE_DIR, f"protrek_{test_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"protrek_{test_id}_mask.npy"),
     extract_protrek,
 )
 
-X_esm2, mask_esm2 = load_or_extract(
-    "ESM2",
-    df,
+X_esm2, mask_esm2 = load_or_extract("ESM2", df,
     os.path.join(CACHE_DIR, f"esm2_{train_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"esm2_{train_id}_mask.npy"),
     extract_esm2_embeddings,
 )
 
-X_esm2_te, mask_esm2_te = load_or_extract(
-    "ESM2",
-    df_test,
+X_esm2_te, mask_esm2_te = load_or_extract("ESM2", df_test,
     os.path.join(CACHE_DIR, f"esm2_{test_id}_feats.npy"),
     os.path.join(CACHE_DIR, f"esm2_{test_id}_mask.npy"),
     extract_esm2_embeddings,
@@ -123,14 +98,14 @@ eval_test_df["row_id"] = np.arange(len(eval_test_df))
 
 # Test 
 print("Train extracted counts:")
-print(f"  ProtT5 valid: {pt5_mask.sum()} / {len(df)}")
-print(f"  ProTrek valid: {mask_p.sum()} / {len(df)}")
-print(f"  ESM2 valid: {mask_esm2.sum()} / {len(df)}")
+print(f"ProtT5 valid: {pt5_mask.sum()} / {len(df)}")
+print(f"ProTrek valid: {mask_p.sum()} / {len(df)}")
+print(f"ESM2 valid: {mask_esm2.sum()} / {len(df)}")
 
 print("Test extracted counts:")
-print(f"  ProtT5 valid: {pt5_mask_te.sum()} / {len(df_test)}")
-print(f"  ProTrek valid: {mask_p_te.sum()} / {len(df_test)}")
-print(f"  ESM2 valid: {mask_esm2_te.sum()} / {len(df_test)}")
+print(f"ProtT5 valid: {pt5_mask_te.sum()} / {len(df_test)}")
+print(f"ProTrek valid: {mask_p_te.sum()} / {len(df_test)}")
+print(f"ESM2 valid: {mask_esm2_te.sum()} / {len(df_test)}")
 
 print(f"Train shapes: X_pt5={X_pt5.shape}, X_protrek_seq={X_protrek_seq.shape}, X_esm2={X_esm2.shape}, y={y.shape}")
 print(f"Test shapes: X_pt5_te={X_pt5_te.shape}, X_protrek_seq_te={X_protrek_seq_te.shape}, X_esm2_te={X_esm2_te.shape}, y_te={y_te.shape}")
@@ -164,8 +139,7 @@ X_pt5_te, X_seq_te, X_esm2_te = X_pt5_norm_te, X_protrek_seq_norm_te, X_esm2_nor
 
 
 #### 5-Fold CV Metrics
-
-print("\nExtracting data for 5-Fold CV: ")
+print("Extracting data for 5-Fold CV: ")
 skf = StratifiedKFold(n_splits=N_FOLDS, shuffle=True, random_state=SEED)
 
 # Use original unscaled 'y' for splitting
@@ -180,23 +154,23 @@ for fold_idx, (train_idx, val_idx) in enumerate(skf.split(X_pt5, y01), 1):
     X_tr_seq, X_val_seq = X_protrek_seq[train_idx], X_protrek_seq[val_idx]
     y_f_tr, y_f_val = y[train_idx], y[val_idx]
     
-    # Initialize scalers for this specific fold
+    # Initialize scalers for this fold
     scaler_fold_pt5 = StandardScaler()
     scaler_fold_seq = StandardScaler()
     
-    # Fit and transform only on the training fold
+    # Fit and transform only on training fold
     X_tr_pt5_norm = scaler_fold_pt5.fit_transform(X_tr_pt5)
     X_tr_seq_norm = scaler_fold_seq.fit_transform(X_tr_seq)
     
-    # Transform the validation fold using the training fold's parameters
+    # Transform validation fold using training fold parameters
     X_val_pt5_norm = scaler_fold_pt5.transform(X_val_pt5)
     X_val_seq_norm = scaler_fold_seq.transform(X_val_seq)
     
-    # Concatenate the properly scaled features together (Early Fusion)
+    # Concatenate properly scaled features together
     X_f_tr = np.concatenate([X_tr_pt5_norm, X_tr_seq_norm], axis=1)
     X_f_val = np.concatenate([X_val_pt5_norm, X_val_seq_norm], axis=1)
 
-    # Build and train the model using the leak-free fold data
+    # Build model and train
     model = build_teacher_model(X_f_tr.shape[1], wavelet_type=WAVELET_TYPE, hidden_dims=HIDDEN_DIMS)
     model = train_supervised(
         model,
@@ -241,7 +215,8 @@ for fold_idx, (train_idx, val_idx) in enumerate(skf.split(X_pt5, y01), 1):
     torch.cuda.empty_cache()
     gc.collect()
 
-print("\n 5-fold CV metrics: ")
+
+print("5-fold CV metrics: ")
 for metric, values in cv_metrics.items():
     print(f"{metric}: ", end="")
     for v in values:
@@ -251,7 +226,6 @@ for metric, values in cv_metrics.items():
 
 
 #### Train teacher on full train
-
 set_seed(SEED)
 
 teacher_model = build_teacher_model(X_tr.shape[1], wavelet_type=WAVELET_TYPE, hidden_dims=HIDDEN_DIMS)
@@ -271,12 +245,11 @@ y_soft_te = predict_probs(teacher_model, X_te, batch_size=256)
 
 
 
-# Iterative Self Distillation
-
-print(f"ITERATIVE SELF DISTILLATION: {K_GENERATIONS} Generations")
+#### Iterative Self Distillation
+print(f"Iterative self distillation: {K_GENERATIONS} Generations")
 
 def train_student_generation(gen_idx, teacher_targets, distill_epochs, x_tr, y_tr_hard, x_te):
-    print(f" Student Generation {gen_idx}")
+    print(f"Student Generation {gen_idx}")
     gen_seed = SEED + gen_idx * 1000
     random.seed(gen_seed)
     np.random.seed(gen_seed)
@@ -284,7 +257,7 @@ def train_student_generation(gen_idx, teacher_targets, distill_epochs, x_tr, y_t
     torch.cuda.manual_seed_all(gen_seed)
 
     student = build_teacher_model(x_tr.shape[1], wavelet_type=WAVELET_TYPE, hidden_dims=HIDDEN_DIMS)
-    print(f"Training for {distill_epochs} epochs...")
+    print(f"Training for {distill_epochs} epochs:")
 
     student = train_distill(
         student,
@@ -381,10 +354,10 @@ width = 0.18
 
 for i, (metric, values) in enumerate(metrics.items()):
     bar_colors = {
-        "Accuracy": "#6d90b0",
-        "AUC":      "#d99552",
-        "MCC":      "#72a66b",
-        "F1":       "#c95b5b"
+        "Accuracy":"#6d90b0",
+        "AUC":"#d99552",
+        "MCC":"#72a66b",
+        "F1":"#c95b5b"
     }
 
     bars = ax.bar(x + i * width, values, width, label=metric, color=bar_colors[metric], alpha=0.85)
@@ -416,8 +389,8 @@ plt.savefig(os.path.join(FIGURE_DIR, "Model_Performance_Comparison.png"), dpi=30
 plt.close()
 
 
-#### Figure 3: Distillation progression 
-print("\nGenerating Figure 3: Distillation Progression...")
+#### Distillation progression figure
+print("Generating Distillation Progression:")
 cumulative_mccs = []
 cumulative_aucs = []
 for i in range(1, K_GENERATIONS + 1):
@@ -462,8 +435,8 @@ modality_data = [
 
 for i, (X_train_mod, X_test_mod) in enumerate(modality_data, 1):
     modality = MODALITY_NAMES[i - 1]
-    print(f"\nTraining Teacher {i} on {modality}...")
-    print(f" Input shape: {X_train_mod.shape}")
+    print(f"Training Teacher {i} on {modality}:")
+    print(f"Input shape: {X_train_mod.shape}")
 
     model = build_teacher_model(X_train_mod.shape[1], wavelet_type=WAVELET_TYPE, hidden_dims=HIDDEN_DIMS)
     model = train_supervised(
@@ -493,7 +466,7 @@ standard_ensemble_preds = np.mean(standard_preds, axis=0)
 standard_ensemble_train_preds = np.mean(standard_train_preds, axis=0)
 
 #### ROC + PR curves 
-print("\nGenerating Figure 2: ROC and PR Curves...")
+print("Generating ROC and PR Curves:")
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14, 6))
 
 
@@ -537,7 +510,7 @@ ax2.legend(loc="lower left", fontsize=12)
 ax2.grid(alpha=0.3)
 
 plt.tight_layout()
-plt.savefig(os.path.join(FIGURE_DIR, "Figure_2_Curves.png"), dpi=300)
+plt.savefig(os.path.join(FIGURE_DIR, "ROC_PR_Curves.png"), dpi=300)
 plt.close()
 
 
@@ -549,21 +522,21 @@ for i, modality in enumerate(MODALITY_NAMES):
 
 
 # Final prints 
-print("\n Teacher Model (Baseline): ")
+print("Teacher Model (Baseline): ")
 print_metrics(y_te, y_soft_te, record_name="teacher_baseline", phase="test", sample_df=eval_test_df, export_partitions=True)
 
-print("\n Iterative Self Distillation Ensemble (Ours): ")
+print("Iterative Self Distillation Ensemble (Ours): ")
 print_metrics(y_te, ensemble_final_test_probs, record_name="ensemble_ensemble", phase="test", sample_df=eval_test_df, export_partitions=True)
 
-print("\n Modality-Specific Ensemble (Late Fusion): ")
+print("Modality-Specific Ensemble (Late Fusion): ")
 print_metrics(y_te, standard_ensemble_preds, record_name="modality_ensemble", phase="test", sample_df=eval_test_df, export_partitions=True)
 
-print("\nStudent Generations (Individual Performance):")
+print("Student Generations (Individual Performance):")
 for gen_idx, (probs_te, probs_tr) in enumerate(zip(all_gen_test_probs, all_gen_train_probs), start=1):
     print_metrics(y_te, probs_te, record_name=f"student_generation_{gen_idx}", phase="test", sample_df=eval_test_df, export_partitions=True)
 
 
-print("\nModality-Specific Teachers:")
+print("Modality-Specific Teachers:")
 for i, modality in enumerate(MODALITY_NAMES):
     probs_te = standard_preds[i]
     preds = (probs_te > 0.5).astype(int)

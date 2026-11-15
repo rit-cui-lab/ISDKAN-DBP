@@ -1,6 +1,8 @@
 # ISDKAN-DBP
 
-ISDKAN-DBP trains a protein classification model using ProtT5 and ProTrek embeddings. The training script performs embedding extraction, cross-validation, model training, evaluation, and artifact generation.
+ISDKAN-DBP is a DNA-binding protein prediction framework that combines frozen ProtT5 and ProTrek protein representations with a wavelet-based Kolmogorov–Arnold network (wav-KAN) classifier. It uses a supervised teacher followed by successive generations of self-distilled students. The final prediction is obtained by averaging the two students' predicted probabilities with equal weights.
+
+This repository provides the pipeline for embedding extraction, cross-validation, teacher–student training, evaluation, and generation of model artifacts and performance summaries. It also includes DBP-Bench, a unified, non-redundant benchmark with natural and sequence-length-matched evaluation tiers.
 
 ## Setup
 
@@ -25,13 +27,21 @@ ISDKAN-DBP/
 ├── ProTrek/
 ├── config.py
 ├── datasets/
+├── evaluate.py
 ├── main.py
 └── requirements.txt
 ```
 
 ## Datasets
 
-The `datasets/` directory contains both DBP-Bench dataset tiers: `dbp_bench_matched/` and `dbp_bench_natural/`. Each tier includes train/test positive and negative CSV files, along with `per_source_files/` containing the source datasets used for evaluation.
+The `datasets/` directory contains both DBP-Bench dataset tiers: 
+
+- `dbp_bench_natural/`
+- `dbp_bench_matched/`
+
+Each tier provides separate CSV files for positive and negative examples in the training and independent-test splits. Positive examples are DNA-binding proteins, and negative examples are non-DNA-binding proteins.
+
+Each tier also includes a `per_source_files/` directory containing files organized by source dataset.
 
 ## Configuration
 
@@ -53,11 +63,17 @@ Start model training from the project root:
 python main.py
 ```
 
-On the first run, the embedding models and ProTrek checkpoint may be downloaded as needed. Extracted embeddings are cached in `embeddings_cache/`. Models, scalers, figures, metrics, run summaries, and timestamped configuration copies are saved under `assets/`.
+The pipeline extracts protein embeddings and trains the downstream classifiers while keeping the protein language model encoders frozen. Training consists of supervised teacher training followed by sequential student generations using self-distillation.
 
-## Training
+Extracted embeddings are cached in `embeddings_cache/`. Generated artifacts like trained mdoels, fitted scalers, evaluation metrics, figures and run summaries are saved under `assets/`.
 
-Evaluating an independent dataset can be done using the evaluate.py script.
+
+## Evaluation
+
+Use `evaluate.py` to evaluate trained model on an independent dataset:
+
 ```bash
-python evaluate.py --positive-csv "./path/to/your/positive/test/set.csv" --negative-csv "./path/to/your/negative/test/set.csv"
+python evaluate.py \
+    --positive-csv "./path/to/your/positive/test/set.csv" \
+    --negative-csv "./path/to/your/negative/test/set.csv"
 ```
