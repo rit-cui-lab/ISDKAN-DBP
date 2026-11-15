@@ -77,3 +77,23 @@ python evaluate.py \
     --positive-csv "./path/to/your/positive/test/set.csv" \
     --negative-csv "./path/to/your/negative/test/set.csv"
 ```
+
+## Trained models and scalers
+
+The `assets/` directory contains two ZIP archives with the trained model artifacts and fitted scalers:
+
+- `assets(dbp-bench-natural).zip`: Contains models and scalers trained using the DBP-Bench natural training dataset.
+- `assets(dbp-bench-matched).zip`: Contains models and scalers trained using the DBP-Bench sequence-length-matched training dataset.
+
+To use the trained models directly on a new dataset without retraining, extract the contents of the desired ZIP archive into the `assets/` directory.
+
+**For the scalers and models trained on dbp-bench-natural:**
+```bash
+unzip "assets/assets(dbp-bench-natural).zip" -d assets/
+```
+
+**For the scalers and models trained on dbp-bench-matched:**
+```bash
+unzip "assets/assets(dbp-bench-matched).zip" -d assets/
+```
+After extraction, the trained models and their corresponding fitted scalers will be available under `assets/` and can be used for prediction on new datasets.
