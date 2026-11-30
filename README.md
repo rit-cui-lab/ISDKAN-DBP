@@ -24,12 +24,16 @@ The resulting layout should include:
 
 ```text
 ISDKAN-DBP/
-├── ProTrek/
-├── config.py
-├── datasets/
-├── evaluate.py
-├── main.py
-└── requirements.txt
+├── ProTrek/                            # External ProTrek repository
+├── config.py                           # Run config
+├── datasets/                           # DBP-Bench datasets
+    ├── dbp_bench_natural/
+    └── dbp_bench_matched/
+├── assets/                             # Trained models and fitted scalers
+├── embeddings_cache/                   # Cached protein embeddings
+├── evaluate.py                         # Independent evaluation script
+├── main.py                             # Main training pipeline
+└── requirements.txt                    # Dependencies
 ```
 
 ## Datasets
@@ -65,12 +69,12 @@ python main.py
 
 The pipeline extracts protein embeddings and trains the downstream classifiers while keeping the protein language model encoders frozen. Training consists of supervised teacher training followed by sequential student generations using self-distillation.
 
-Extracted embeddings are cached in `embeddings_cache/`. Generated artifacts like trained mdoels, fitted scalers, evaluation metrics, figures and run summaries are saved under `assets/`.
+Extracted embeddings are cached in `embeddings_cache/`. Generated artifacts like trained models, fitted scalers, evaluation metrics, figures and run summaries are saved under `assets/`.
 
 
 ## Evaluation
 
-Use `evaluate.py` to evaluate trained model on an independent dataset:
+Use `evaluate.py` to evaluate the trained model on an independent dataset:
 
 ```bash
 python evaluate.py \
@@ -97,3 +101,18 @@ unzip "assets/assets(dbp-bench-natural).zip" -d assets/
 unzip "assets/assets(dbp-bench-matched).zip" -d assets/
 ```
 After extraction, the trained models and their corresponding fitted scalers will be available under `assets/` and can be used for prediction on new datasets.
+
+
+## Acknowledgments
+
+We acknowledge the developers of ProtT5 and ProTrek for providing the pretrained protein language models used in this work.
+
+We also acknowledge the authors of the source datasets incorporated into DBP-Bench.
+
+
+## Contact
+
+**Image Adhikari** - [ia3494@rit.edu](mailto:ia3494@rit.edu) - Golisano College of Computing and Information Sciences Ph.D., Rochester Institute of Technology.
+
+**Feng Cui (PI)** - [fxcsbi@rit.edu](mailto:fxcsbi@rit.edu) - Thomas H. Gosnell School of Life Sciences, Rochester Institute of Technology.
+

@@ -26,7 +26,7 @@ TEST_POSITIVE_CSV = "./datasets/dbp_bench_matched/dbp_bench_matched_test_positiv
 TEST_NEGATIVE_CSV = "./datasets/dbp_bench_matched/dbp_bench_matched_test_negative.csv"
 
 # Training Parameters
-WAVELET_TYPE = "shannon"
+WAVELET_TYPE = "dog"
 HIDDEN_DIMS = (512, 256, 128, 64)
 
 BEST_T = 1.0
